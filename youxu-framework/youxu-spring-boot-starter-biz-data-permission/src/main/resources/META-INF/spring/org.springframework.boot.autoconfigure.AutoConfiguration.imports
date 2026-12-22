@@ -1,0 +1,2 @@
+com.youxu.framework.datapermission.config.YouxuDataPermissionAutoConfiguration
+com.youxu.framework.datapermission.config.YouxuDeptDataPermissionAutoConfiguration

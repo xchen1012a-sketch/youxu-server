@@ -1,0 +1,3 @@
+com.youxu.framework.mq.redis.config.YouxuRedisMQProducerAutoConfiguration
+com.youxu.framework.mq.redis.config.YouxuRedisMQConsumerAutoConfiguration
+com.youxu.framework.mq.rabbitmq.config.YouxuRabbitMQAutoConfiguration

@@ -1,0 +1,3 @@
+com.youxu.framework.security.config.YouxuSecurityAutoConfiguration
+com.youxu.framework.security.config.YouxuWebSecurityConfigurerAdapter
+com.youxu.framework.operatelog.config.YouxuOperateLogConfiguration

@@ -1,0 +1,4 @@
+com.youxu.framework.idempotent.config.YouxuIdempotentConfiguration
+com.youxu.framework.lock4j.config.YouxuLock4jConfiguration
+com.youxu.framework.ratelimiter.config.YouxuRateLimiterConfiguration
+com.youxu.framework.signature.config.YouxuApiSignatureAutoConfiguration

@@ -1,0 +1,2 @@
+com.youxu.framework.redis.config.YouxuRedisAutoConfiguration
+com.youxu.framework.redis.config.YouxuCacheAutoConfiguration

@@ -1,0 +1,7 @@
+com.youxu.framework.apilog.config.YouxuApiLogAutoConfiguration
+com.youxu.framework.jackson.config.YouxuJacksonAutoConfiguration
+com.youxu.framework.swagger.config.YouxuSwaggerAutoConfiguration
+com.youxu.framework.web.config.YouxuWebAutoConfiguration
+com.youxu.framework.xss.config.YouxuXssAutoConfiguration
+
+com.youxu.framework.encrypt.config.YouxuApiEncryptAutoConfiguration

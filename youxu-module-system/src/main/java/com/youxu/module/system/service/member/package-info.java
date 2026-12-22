@@ -1,0 +1,4 @@
+/**
+ * youxu-module-member 模块的适配，解除 youxu-module-system 对它们的依赖
+ */
+package com.youxu.module.system.service.member;

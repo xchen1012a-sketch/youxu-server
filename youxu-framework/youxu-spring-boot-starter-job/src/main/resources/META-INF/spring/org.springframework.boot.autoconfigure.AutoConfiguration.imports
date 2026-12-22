@@ -1,0 +1,2 @@
+com.youxu.framework.quartz.config.YouxuQuartzAutoConfiguration
+com.youxu.framework.quartz.config.YouxuAsyncAutoConfiguration

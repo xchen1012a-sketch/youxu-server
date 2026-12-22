@@ -1,0 +1,2 @@
+com.youxu.framework.websocket.config.YouxuWebSocketAutoConfiguration
+com.youxu.framework.sse.config.YouxuSseAutoConfiguration

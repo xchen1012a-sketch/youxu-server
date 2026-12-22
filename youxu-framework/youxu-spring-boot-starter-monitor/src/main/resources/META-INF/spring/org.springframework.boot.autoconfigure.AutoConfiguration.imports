@@ -1,0 +1,2 @@
+com.youxu.framework.tracer.config.YouxuTracerAutoConfiguration
+com.youxu.framework.tracer.config.YouxuMetricsAutoConfiguration

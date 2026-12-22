@@ -1,0 +1,3 @@
+com.youxu.framework.datasource.config.YouxuDataSourceAutoConfiguration
+com.youxu.framework.mybatis.config.YouxuMybatisAutoConfiguration
+com.youxu.framework.translate.config.YouxuTranslateAutoConfiguration
