@@ -14,7 +14,6 @@
     <name>${project.artifactId}</name>
     <description>数据库连接池、多数据源、事务、MyBatis 拓展</description>
 
-
     <dependencies>
         <dependency>
             <groupId>com.youxu</groupId>
@@ -61,11 +60,6 @@
         <dependency>
             <groupId>org.opengauss</groupId>
             <artifactId>opengauss-jdbc</artifactId>
-            <optional>true</optional>
-        </dependency>
-        <dependency>
-            <groupId>com.taosdata.jdbc</groupId>
-            <artifactId>taos-jdbcdriver</artifactId>
             <optional>true</optional>
         </dependency>
 

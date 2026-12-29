@@ -8,8 +8,6 @@ spring:
     # noinspection SpringBootApplicationYaml
     exclude:
       - org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration # 默认 local 环境，不开启 Quartz 的自动配置
-      - org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration # 禁用 AI 模块的 Qdrant，手动创建
-      - org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration # 禁用 AI 模块的 Milvus，手动创建
   # 数据源配置项
   datasource:
     druid: # Druid 【监控】相关的全局配置
@@ -60,26 +58,6 @@ spring:
           url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:youxu}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
           username: ${DB_USER:root}
           password: ${DB_PASSWORD}
-#          lazy: true # 开启懒加载，保证启动速度
-#          driver-class-name: com.taosdata.jdbc.ws.WebSocketDriver
-#          username: root
-#          druid:
-#            validation-query: SELECT SERVER_STATUS() # TDengine 数据源的有效性检查 SQL
-#            max-pool-prepared-statement-per-connection-size: 0 # 覆盖全局语句缓存数量，避免重新开启缓存
-#          lazy: true # 开启懒加载，保证启动速度
-#          type: com.zaxxer.hikari.HikariDataSource # IoTDB 不使用 Druid 连接池
-#          driver-class-name: org.apache.iotdb.jdbc.IoTDBDriver
-#          username: root
-#          hikari:
-#            maximum-pool-size: 8
-#            connection-test-query: SELECT 1 # IoTDB 数据源的有效性检查 SQL
-#          lazy: true # 开启懒加载，保证启动速度
-#          type: com.zaxxer.hikari.HikariDataSource # QuestDB 不使用 Druid 连接池，避免 SQL 解析
-#          driver-class-name: org.postgresql.Driver
-#          username: admin # 对应 QuestDB server.conf 的 pg.user
-#          hikari:
-#            maximum-pool-size: 4
-#            connection-test-query: SELECT 1 # QuestDB 数据源的有效性检查 SQL
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:

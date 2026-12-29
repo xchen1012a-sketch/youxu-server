@@ -1,6 +1,5 @@
 /**
- * 提供 RESTful API 给前端：
- * 1. admin 包：提供给管理后台 youxu-ui-admin 前端项目
- * 2. app 包：提供给用户 APP youxu-ui-app 前端项目，它的 Controller 和 VO 都要添加 App 前缀，用于和管理后台进行区分
+ * admin 包向 youxu-admin 与 youxu-uniapp 提供管理端接口。
+ * app 包保留独立的用户端接口，Controller 与 VO 用 App 前缀区分。
  */
 package com.youxu.module.infra.controller;
