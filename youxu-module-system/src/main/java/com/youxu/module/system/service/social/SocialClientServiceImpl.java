@@ -5,15 +5,10 @@ import cn.binarywang.wx.miniapp.api.WxMaSubscribeService;
 import cn.binarywang.wx.miniapp.api.impl.WxMaServiceImpl;
 import cn.binarywang.wx.miniapp.bean.WxMaPhoneNumberInfo;
 import cn.binarywang.wx.miniapp.bean.WxMaSubscribeMessage;
-import cn.binarywang.wx.miniapp.bean.shop.request.shipping.*;
-import cn.binarywang.wx.miniapp.bean.shop.response.WxMaOrderShippingInfoBaseResponse;
 import cn.binarywang.wx.miniapp.config.impl.WxMaRedisBetterConfigImpl;
 import cn.binarywang.wx.miniapp.constant.WxMaConstants;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
-import cn.hutool.core.thread.ThreadUtil;
-import cn.hutool.core.util.DesensitizedUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -23,8 +18,6 @@ import com.youxu.framework.common.pojo.PageResult;
 import com.youxu.framework.common.util.cache.CacheUtils;
 import com.youxu.framework.common.util.object.BeanUtils;
 import com.youxu.module.system.api.social.dto.SocialWxQrcodeReqDTO;
-import com.youxu.module.system.api.social.dto.SocialWxaOrderNotifyConfirmReceiveReqDTO;
-import com.youxu.module.system.api.social.dto.SocialWxaOrderUploadShippingInfoReqDTO;
 import com.youxu.module.system.api.social.dto.SocialWxaSubscribeMessageSendReqDTO;
 import com.youxu.module.system.controller.admin.social.vo.client.SocialClientPageReqVO;
 import com.youxu.module.system.controller.admin.social.vo.client.SocialClientSaveReqVO;
@@ -65,7 +58,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -75,11 +67,7 @@ import java.util.Objects;
 import static com.youxu.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.youxu.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.youxu.framework.common.util.collection.MapUtils.findAndThen;
-import static com.youxu.framework.common.util.date.LocalDateTimeUtils.UTC_MS_WITH_XXX_OFFSET_FORMATTER;
-import static com.youxu.framework.common.util.date.LocalDateTimeUtils.toEpochSecond;
-import static com.youxu.framework.common.util.json.JsonUtils.toJsonString;
 import static com.youxu.module.system.enums.ErrorCodeConstants.*;
-import static java.util.Collections.singletonList;
 
 /**
  * 社交应用 Service 实现类
@@ -106,15 +94,6 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     @Value("${youxu.wxa-subscribe-message.miniprogram-state:formal}")
     public String miniprogramState;
-
-    /**
-     * 上传发货信息重试间隔（毫秒），数组长度即重试次数；总等待最坏 1 + 2 + 4 = 7 秒，覆盖微信支付回调的常见延迟
-     */
-    private static final long[] UPLOAD_SHIPPING_INFO_RETRY_BACKOFF_MILLIS = {1000, 2000, 4000};
-    /**
-     * 微信错误码：支付单不存在
-     */
-    private static final int WX_ERR_CODE_PAY_ORDER_NOT_EXIST = 10060001;
 
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
     @Autowired(required = false) // 由于 justauth.enable 配置项，可以关闭 AuthRequestFactory 的功能，所以这里只能不强制注入
@@ -462,73 +441,6 @@ public class SocialClientServiceImpl implements SocialClientService {
                     subscribeMessage.addData(new WxMaSubscribeMessage.MsgData(key, value))));
         }
         return subscribeMessage;
-    }
-
-    @Override
-    public void uploadWxaOrderShippingInfo(Integer userType, SocialWxaOrderUploadShippingInfoReqDTO reqDTO) {
-        WxMaService service = getWxMaService(userType);
-        List<ShippingListBean> shippingList;
-        if (Objects.equals(reqDTO.getLogisticsType(), SocialWxaOrderUploadShippingInfoReqDTO.LOGISTICS_TYPE_EXPRESS)) {
-            shippingList = singletonList(ShippingListBean.builder()
-                    .trackingNo(reqDTO.getLogisticsNo())
-                    .expressCompany(reqDTO.getExpressCompany())
-                    .itemDesc(reqDTO.getItemDesc())
-                    .contact(ContactBean.builder().receiverContact(DesensitizedUtil.mobilePhone(reqDTO.getReceiverContact())).build())
-                    .build());
-        } else {
-            shippingList = singletonList(ShippingListBean.builder().itemDesc(reqDTO.getItemDesc()).build());
-        }
-        WxMaOrderShippingInfoUploadRequest request = WxMaOrderShippingInfoUploadRequest.builder()
-                .orderKey(OrderKeyBean.builder()
-                        .orderNumberType(2) // 使用原支付交易对应的微信订单号，即渠道单号
-                        .transactionId(reqDTO.getTransactionId())
-                        .build())
-                .logisticsType(reqDTO.getLogisticsType()) // 配送方式
-                .deliveryMode(1) // 统一发货
-                .shippingList(shippingList)
-                .payer(PayerBean.builder().openid(reqDTO.getOpenid()).build())
-                .uploadTime(ZonedDateTime.now().format(UTC_MS_WITH_XXX_OFFSET_FORMATTER))
-                .build();
-        // 重试机制：解决支付回调与订单信息上传之间的时间差导致的 10060001 错误
-        // 注意：wx-java 的 upload 内部对 errCode != 0 直接抛 WxErrorException，所以重试判断必须基于异常的 errorCode
-        int maxAttempts = UPLOAD_SHIPPING_INFO_RETRY_BACKOFF_MILLIS.length + 1;
-        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            try {
-                WxMaOrderShippingInfoBaseResponse response = service.getWxMaOrderShippingService().upload(request);
-                log.info("[uploadWxaOrderShippingInfo][上传微信小程序发货信息成功：request({}) response({})]", request, response);
-                return;
-            } catch (WxErrorException ex) {
-                if (ex.getError().getErrorCode() == WX_ERR_CODE_PAY_ORDER_NOT_EXIST && attempt < maxAttempts) {
-                    long delayMillis = UPLOAD_SHIPPING_INFO_RETRY_BACKOFF_MILLIS[attempt - 1];
-                    log.warn("[uploadWxaOrderShippingInfo][第 {} 次尝试失败，支付单不存在，{} ms 后重试：request({})]",
-                            attempt, delayMillis, request, ex);
-                    ThreadUtil.sleep(delayMillis);
-                    continue;
-                }
-                log.error("[uploadWxaOrderShippingInfo][上传微信小程序发货信息失败：request({})]", request, ex);
-                throw exception(SOCIAL_CLIENT_WEIXIN_MINI_APP_ORDER_UPLOAD_SHIPPING_INFO_ERROR, ex.getError().getErrorMsg());
-            }
-        }
-    }
-
-    @Override
-    public void notifyWxaOrderConfirmReceive(Integer userType, SocialWxaOrderNotifyConfirmReceiveReqDTO reqDTO) {
-        WxMaService service = getWxMaService(userType);
-        WxMaOrderShippingInfoNotifyConfirmRequest request = WxMaOrderShippingInfoNotifyConfirmRequest.builder()
-                .transactionId(reqDTO.getTransactionId())
-                .receivedTime(toEpochSecond(reqDTO.getReceivedTime()))
-                .build();
-        try {
-            WxMaOrderShippingInfoBaseResponse response = service.getWxMaOrderShippingService().notifyConfirmReceive(request);
-            if (response.getErrCode() != 0) {
-                log.error("[notifyWxaOrderConfirmReceive][确认收货提醒到微信小程序失败：request({}) response({})]", request, response);
-                throw exception(SOCIAL_CLIENT_WEIXIN_MINI_APP_ORDER_NOTIFY_CONFIRM_RECEIVE_ERROR, response.getErrMsg());
-            }
-            log.info("[notifyWxaOrderConfirmReceive][确认收货提醒到微信小程序成功：request({}) response({})]", request, response);
-        } catch (WxErrorException ex) {
-            log.error("[notifyWxaOrderConfirmReceive][确认收货提醒到微信小程序失败：request({})]", request, ex);
-            throw exception(SOCIAL_CLIENT_WEIXIN_MINI_APP_ORDER_NOTIFY_CONFIRM_RECEIVE_ERROR, ex.getError().getErrorMsg());
-        }
     }
 
     /**

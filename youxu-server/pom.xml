@@ -13,12 +13,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>
-        后端 Server 的主项目，通过引入需要 youxu-module-xxx 的依赖，
-        从而实现提供 RESTful API 给 youxu-ui-admin、youxu-ui-user 等前端项目。
-        本质上来说，它就是个空壳（容器）！
-    </description>
-
+    <description>装配系统和基础设施模块，为 youxu-admin 与 youxu-uniapp 提供管理端 API。</description>
 
     <dependencies>
         <dependency>

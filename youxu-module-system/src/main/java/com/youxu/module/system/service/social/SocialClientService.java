@@ -3,8 +3,6 @@ package com.youxu.module.system.service.social;
 import cn.binarywang.wx.miniapp.bean.WxMaPhoneNumberInfo;
 import com.youxu.framework.common.pojo.PageResult;
 import com.youxu.module.system.api.social.dto.SocialWxQrcodeReqDTO;
-import com.youxu.module.system.api.social.dto.SocialWxaOrderNotifyConfirmReceiveReqDTO;
-import com.youxu.module.system.api.social.dto.SocialWxaOrderUploadShippingInfoReqDTO;
 import com.youxu.module.system.api.social.dto.SocialWxaSubscribeMessageSendReqDTO;
 import com.youxu.module.system.controller.admin.social.vo.client.SocialClientPageReqVO;
 import com.youxu.module.system.controller.admin.social.vo.client.SocialClientSaveReqVO;
@@ -102,22 +100,6 @@ public interface SocialClientService {
      * @param openId     会员 openId
      */
     void sendSubscribeMessage(SocialWxaSubscribeMessageSendReqDTO reqDTO, String templateId, String openId);
-
-    /**
-     * 上传订单发货到微信小程序
-     *
-     * @param userType 用户类型
-     * @param reqDTO 请求
-     */
-    void uploadWxaOrderShippingInfo(Integer userType, SocialWxaOrderUploadShippingInfoReqDTO reqDTO);
-
-    /**
-     * 通知订单收货到微信小程序
-     *
-     * @param userType 用户类型
-     * @param reqDTO 请求
-     */
-    void notifyWxaOrderConfirmReceive(Integer userType, SocialWxaOrderNotifyConfirmReceiveReqDTO reqDTO);
 
     // =================== 客户端管理 ===================
 
