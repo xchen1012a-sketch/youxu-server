@@ -15,6 +15,11 @@ public class SseSenderApiImpl implements SseSenderApi {
     private SseMessageSender sseMessageSender;
 
     @Override
+    public boolean isAvailable() {
+        return sseMessageSender != null;
+    }
+
+    @Override
     public void send(Integer userType, Long userId, String messageType, String messageContent) {
         if (sseMessageSender == null) {
             return;

@@ -19,6 +19,13 @@
 
     <name>${project.artifactId}</name>
     <description>有序项目基础脚手架</description>
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/license/mit/</url>
+            <comments>Copyright (c) 2026 Youxu（有序）</comments>
+        </license>
+    </licenses>
 
 
     <properties>

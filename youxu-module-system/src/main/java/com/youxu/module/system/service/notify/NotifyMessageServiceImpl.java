@@ -46,6 +46,11 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
     }
 
     @Override
+    public NotifyMessageDO getMyNotifyMessage(Long id, Long userId, Integer userType) {
+        return notifyMessageMapper.selectMine(id, userId, userType);
+    }
+
+    @Override
     public NotifyMessageDO getNotifyMessage(Long id) {
         return notifyMessageMapper.selectById(id);
     }
@@ -63,6 +68,11 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
     @Override
     public int updateNotifyMessageRead(Collection<Long> ids, Long userId, Integer userType) {
         return notifyMessageMapper.updateListRead(ids, userId, userType);
+    }
+
+    @Override
+    public int updateNotifyMessageUnread(Long id, Long userId, Integer userType) {
+        return notifyMessageMapper.updateUnread(id, userId, userType);
     }
 
     @Override

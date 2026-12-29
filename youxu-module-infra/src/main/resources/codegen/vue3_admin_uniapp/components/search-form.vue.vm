@@ -6,7 +6,7 @@
 
   <!-- 搜索弹窗 -->
   <wd-popup v-model="visible" position="top" @close="visible = false">
-    <view class="yd-search-form-container" :style="{ paddingTop: `#[[${]]#getNavbarHeight()#[[}]]#px` }">
+    <view class="yx-search-form-container" :style="{ paddingTop: `#[[${]]#getNavbarHeight()#[[}]]#px` }">
 #set ($hasDict = 0)
 #foreach ($column in $columns)
   #if ($hasDict == 0 && $column.listOperation && $column.dictType && "" != $column.dictType)
@@ -31,8 +31,8 @@
       #set ($dictMethod = "getBoolDictOptions")
     #end
     #if ($column.htmlType == "input")
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
+      <view class="yx-search-form-item">
+        <view class="yx-search-form-label">
           ${comment}
         </view>
         <wd-input
@@ -42,17 +42,17 @@
         />
       </view>
     #elseif ($column.htmlType == "datetime" && $listOperationCondition == "BETWEEN")
-      <yd-search-date-range v-model="formData.${javaField}" label="${comment}" />
+      <yx-search-date-range v-model="formData.${javaField}" label="${comment}" />
     #elseif (($column.htmlType == "select" || $column.htmlType == "radio" || $codegenHelper.isCollection($column)) && $dictType && "" != $dictType)## 集合（多选）字段按单个元素搜索
-      <yd-search-picker
+      <yx-search-picker
         v-model="formData.${javaField}"
         label="${comment}"
         :columns="$dictMethod(DICT_TYPE.$dictType.toUpperCase())"
         all-option
       />
     #else
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
+      <view class="yx-search-form-item">
+        <view class="yx-search-form-label">
           ${comment}
         </view>
         <wd-input
@@ -64,7 +64,7 @@
     #end
   #end
 #end
-      <view class="yd-search-form-actions">
+      <view class="yx-search-form-actions">
         <wd-button class="flex-1" plain @click="handleReset">
           重置
         </wd-button>

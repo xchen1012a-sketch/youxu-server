@@ -54,6 +54,8 @@ public interface NotifyMessageService {
      */
     NotifyMessageDO getNotifyMessage(Long id);
 
+    NotifyMessageDO getMyNotifyMessage(Long id, Long userId, Integer userType);
+
     /**
      * 获得【我的】未读站内信列表
      *
@@ -82,6 +84,9 @@ public interface NotifyMessageService {
      * @return 更新到的条数
      */
     int updateNotifyMessageRead(Collection<Long> ids, Long userId, Integer userType);
+
+    /** 将当前接收人的单条已读站内信标为未读，同时清除阅读时间。 */
+    int updateNotifyMessageUnread(Long id, Long userId, Integer userType);
 
     /**
      * 标记所有站内信为已读

@@ -6,6 +6,7 @@ import com.youxu.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.youxu.module.system.controller.admin.user.vo.user.UserPageReqVO;
 import com.youxu.module.system.dal.dataobject.user.AdminUserDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.springframework.util.StringUtils;
 
 import java.util.Collection;
 import java.util.List;
@@ -28,6 +29,9 @@ public interface AdminUserMapper extends BaseMapperX<AdminUserDO> {
     default PageResult<AdminUserDO> selectPage(UserPageReqVO reqVO, Collection<Long> deptIds, Collection<Long> userIds) {
         return selectPage(reqVO, new LambdaQueryWrapperX<AdminUserDO>()
                 .likeIfPresent(AdminUserDO::getUsername, reqVO.getUsername())
+                .and(StringUtils.hasText(reqVO.getKeyword()), condition -> condition
+                        .like(AdminUserDO::getUsername, reqVO.getKeyword())
+                        .or().like(AdminUserDO::getNickname, reqVO.getKeyword()))
                 .likeIfPresent(AdminUserDO::getMobile, reqVO.getMobile())
                 .eqIfPresent(AdminUserDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(AdminUserDO::getCreateTime, reqVO.getCreateTime())

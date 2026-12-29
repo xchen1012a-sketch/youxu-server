@@ -1,14 +1,27 @@
+#set ($inputEnable = false)
+#set ($selectEnable = false)
+#set ($dictOptionsEnable = false)
+#set ($dictTagEnable = false)
 #set ($rangePickerEnable = false)## 搜索：日期的范围查询
 #set ($datePickerEnable = false)## 搜索：日期的非范围查询
 #set ($formatDateTimeEnable = false)## 列表：日期时间字段
 #foreach ($column in $columns)
-  #if ($column.listOperation && $column.htmlType == "datetime" && $column.listOperationCondition == "BETWEEN")
+  #if ($column.listOperation && $column.htmlType == "input")
+    #set ($inputEnable = true)
+  #elseif ($column.listOperation && ($column.htmlType == "select" || $column.htmlType == "radio" || $column.htmlType == "checkbox"))
+    #set ($selectEnable = true)
+    #if ($column.dictType && "" != $column.dictType)
+      #set ($dictOptionsEnable = true)
+    #end
+  #elseif ($column.listOperation && $column.htmlType == "datetime" && $column.listOperationCondition == "BETWEEN")
     #set ($rangePickerEnable = true)
   #elseif ($column.listOperation && $column.htmlType == "datetime")
     #set ($datePickerEnable = true)
   #end
   #if ($column.listOperationResult && $column.javaType == "LocalDateTime")
     #set ($formatDateTimeEnable = true)
+  #elseif ($column.listOperationResult && $column.dictType && "" != $column.dictType)
+    #set ($dictTagEnable = true)
   #end
 #end
 <script lang="ts" setup>
@@ -18,16 +31,20 @@ import { ref, h, reactive, onMounted } from 'vue';
 
 import { Page, useVbenModal } from '@youxu/common-ui';
 import { DICT_TYPE } from '@youxu/constants';
+#if ($dictOptionsEnable)
 import { getDictOptions } from '@youxu/hooks';
+#end
 import { useTableToolbar, VbenVxeTableToolbar } from '@youxu/plugins/vxe-table';
 import { cloneDeep, downloadFileFromBlobPart,#if ($formatDateTimeEnable) formatDateTime,#end isEmpty } from '@youxu/utils';
-import { Button, Card, message,#if ($table.templateType == 11 || $table.templateType == 12) Tabs,#end#if ($table.templateType != 2) Pagination,#end Form,#if ($rangePickerEnable) RangePicker,#end#if ($datePickerEnable) DatePicker,#end Select, Input } from 'ant-design-vue';
+import { Button, Card, message,#if ($table.templateType == 11 || $table.templateType == 12) Tabs,#end#if ($table.templateType != 2) Pagination,#end Form#if ($rangePickerEnable), RangePicker#end#if ($datePickerEnable), DatePicker#end#if ($selectEnable), Select#end#if ($inputEnable), Input#end } from 'ant-design-vue';
 import ${simpleClassName}Form from './modules/form.vue';
 import { Download, Plus#if ($table.templateType != 2 && $deleteBatchEnable), Trash2#end } from '@youxu/icons';
+#if ($dictTagEnable)
 import { DictTag } from '#/components/dict-tag';
+#end
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 #if ($rangePickerEnable)
-import { getRangePickerDefaultProps } from '#/utils/rangePickerProps';
+import { getRangePickerDefaultProps } from '#/utils';
 #end
 
 ## 特殊：主子表专属逻辑
@@ -293,7 +310,7 @@ onMounted(() => {
                           allowClear
                            class="w-full"
                       >
-                          #if ("" != $dictType)## 设置了 dictType 数据字典的情况
+                          #if ($column.dictType && "" != $dictType)## 设置了 dictType 数据字典的情况
                             <Select.Option
                                 v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                                 :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"

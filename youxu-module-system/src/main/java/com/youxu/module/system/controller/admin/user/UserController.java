@@ -13,6 +13,8 @@ import com.youxu.module.system.convert.user.UserConvert;
 import com.youxu.module.system.dal.dataobject.dept.DeptDO;
 import com.youxu.module.system.dal.dataobject.user.AdminUserDO;
 import com.youxu.module.system.enums.common.SexEnum;
+import com.youxu.module.system.dal.dataobject.dept.PostDO;
+import com.youxu.module.system.service.dept.PostService;
 import com.youxu.module.system.service.dept.DeptService;
 import com.youxu.module.system.service.user.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,7 +24,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import java.util.Collections;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -30,9 +31,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.youxu.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.youxu.framework.common.pojo.CommonResult.success;
@@ -49,6 +53,8 @@ public class UserController {
     private AdminUserService userService;
     @Resource
     private DeptService deptService;
+    @Resource
+    private PostService postService;
 
     @PostMapping("/create")
     @Operation(summary = "新增用户")
@@ -140,7 +146,13 @@ public class UserController {
         // 拼接数据
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(
                 convertList(list, AdminUserDO::getDeptId));
-        return success(UserConvert.INSTANCE.convertSimpleList(list, deptMap));
+        // 仅汇总可见成员的岗位，不额外下发联系方式或登录账号。
+        var postIds = list.stream().map(AdminUserDO::getPostIds).filter(Objects::nonNull)
+                .flatMap(Collection::stream).collect(Collectors.toSet());
+        var posts = postService.getPostList(postIds).stream()
+                .filter(post -> CommonStatusEnum.isEnable(post.getStatus()))
+                .collect(Collectors.toMap(PostDO::getId, PostDO::getName));
+        return success(UserConvert.INSTANCE.convertSimpleList(list, deptMap, posts));
     }
 
     @GetMapping("/get")
@@ -177,10 +189,10 @@ public class UserController {
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<UserImportExcelVO> list = Arrays.asList(
-                UserImportExcelVO.builder().username("youxu").deptId(1L).email("youxu@example.org").mobile("15601691300")
+                UserImportExcelVO.builder().username("youxu").deptId(1L).email("youxu@example.org").mobile("13800000000")
                         .nickname("有序").status(CommonStatusEnum.ENABLE.getStatus()).sex(SexEnum.MALE.getSex()).build(),
-                UserImportExcelVO.builder().username("yuanma").deptId(2L).email("yuanma@example.org").mobile("15601701300")
-                        .nickname("源码").status(CommonStatusEnum.DISABLE.getStatus()).sex(SexEnum.FEMALE.getSex()).build()
+                UserImportExcelVO.builder().username("demo").deptId(2L).email("demo@example.org").mobile("13800000001")
+                        .nickname("示例用户").status(CommonStatusEnum.DISABLE.getStatus()).sex(SexEnum.FEMALE.getSex()).build()
         );
         // 输出
         ExcelUtils.write(response, "用户导入模板.xls", "用户列表", UserImportExcelVO.class, list);

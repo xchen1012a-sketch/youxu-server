@@ -1,5 +1,5 @@
 <template>
-  <view class="yd-page-container">
+  <view class="yx-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
       :title="getTitle"
@@ -29,7 +29,7 @@
 #end
 ## 树表的父级选择
 #if ($table.templateType == 2 && $column.id == $treeParentColumn.id)
-          <yd-tree-select
+          <yx-tree-select
             v-model="formData.${javaField}"
             :data="treeData"
             label="${comment}"
@@ -37,9 +37,9 @@
             :props="{ label: '${treeNameColumn.javaField}', value: '${primaryColumn.javaField}' }"
             placeholder="请选择${comment}"
           />
-## 下拉选择（字典）→ yd-form-picker，内部按 dictType 解析选项，适合选项较多
+## 下拉选择（字典）→ yx-form-picker，内部按 dictType 解析选项，适合选项较多
 #elseif ($column.htmlType == "select" && $dictType && "" != $dictType)
-          <yd-form-picker
+          <yx-form-picker
             v-model="formData.${javaField}"
             label="${comment}"
             label-width="180rpx"
@@ -142,15 +142,15 @@
               show-word-limit
             />
           </wd-form-item>
-## 图片上传 → yd-upload-img（包 wd-form-item 才能注册到 wd-form 做校验/错误展示）
+## 图片上传 → yx-upload-img（包 wd-form-item 才能注册到 wd-form 做校验/错误展示）
 #elseif ($column.htmlType == "imageUpload")
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
-            <yd-upload-img v-model="formData.${javaField}" directory="${table.moduleName}/${table.businessName}" />
+            <yx-upload-img v-model="formData.${javaField}" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
-## 文件上传 → yd-upload-file
+## 文件上传 → yx-upload-file
 #elseif ($column.htmlType == "fileUpload")
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
-            <yd-upload-file v-model="formData.${javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
+            <yx-upload-file v-model="formData.${javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
 ## 默认：文本输入
 #else
@@ -221,7 +221,7 @@
 #set ($dictMethod = "getBoolDictOptions")
 #end
 #if ($column.htmlType == "select" && $column.dictType && "" != $column.dictType)
-          <yd-form-picker
+          <yx-form-picker
             v-model="item.${column.javaField}"
             label="${column.columnComment}"
             label-width="180rpx"
@@ -318,11 +318,11 @@
           </wd-form-item>
 #elseif ($column.htmlType == "imageUpload")
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
-            <yd-upload-img v-model="item.${column.javaField}" directory="${table.moduleName}/${table.businessName}" />
+            <yx-upload-img v-model="item.${column.javaField}" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
 #elseif ($column.htmlType == "fileUpload")
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
-            <yd-upload-file v-model="item.${column.javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
+            <yx-upload-file v-model="item.${column.javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
 #else
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
@@ -351,7 +351,7 @@
 #set ($dictMethod = "getBoolDictOptions")
 #end
 #if ($column.htmlType == "select" && $column.dictType && "" != $column.dictType)
-          <yd-form-picker
+          <yx-form-picker
             v-model="${subClassNameVar}.${column.javaField}"
             label="${column.columnComment}"
             label-width="180rpx"
@@ -448,11 +448,11 @@
           </wd-form-item>
 #elseif ($column.htmlType == "imageUpload")
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
-            <yd-upload-img v-model="${subClassNameVar}.${column.javaField}" directory="${table.moduleName}/${table.businessName}" />
+            <yx-upload-img v-model="${subClassNameVar}.${column.javaField}" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
 #elseif ($column.htmlType == "fileUpload")
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
-            <yd-upload-file v-model="${subClassNameVar}.${column.javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
+            <yx-upload-file v-model="${subClassNameVar}.${column.javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
 #else
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
@@ -469,7 +469,7 @@
     </view>
 
     <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
+    <view class="yx-detail-footer">
       <wd-button
         type="primary"
         block

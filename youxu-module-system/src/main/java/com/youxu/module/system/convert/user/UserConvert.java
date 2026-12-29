@@ -37,9 +37,16 @@ public interface UserConvert {
     }
 
     default List<UserSimpleRespVO> convertSimpleList(List<AdminUserDO> list, Map<Long, DeptDO> deptMap) {
+        return convertSimpleList(list, deptMap, Map.of());
+    }
+
+    default List<UserSimpleRespVO> convertSimpleList(List<AdminUserDO> list, Map<Long, DeptDO> deptMap,
+                                                   Map<Long, String> posts) {
         return CollectionUtils.convertList(list, user -> {
             UserSimpleRespVO userVO = BeanUtils.toBean(user, UserSimpleRespVO.class);
             MapUtils.findAndThen(deptMap, user.getDeptId(), dept -> userVO.setDeptName(dept.getName()));
+            userVO.setPostNames(user.getPostIds() == null ? List.of() : user.getPostIds().stream()
+                    .map(posts::get).filter(java.util.Objects::nonNull).distinct().sorted().toList());
             return userVO;
         });
     }

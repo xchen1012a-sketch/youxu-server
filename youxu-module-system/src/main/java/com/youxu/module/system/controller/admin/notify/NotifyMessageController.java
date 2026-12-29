@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 
 import static com.youxu.framework.common.pojo.CommonResult.success;
@@ -54,6 +55,14 @@ public class NotifyMessageController {
 
     // ========== 查看自己的站内信 ==========
 
+    @GetMapping("/my-get")
+    @Operation(summary = "获得本人的站内信详情")
+    public CommonResult<NotifyMessageRespVO> getMyNotifyMessage(@RequestParam("id") @Positive Long id) {
+        NotifyMessageDO message = notifyMessageService.getMyNotifyMessage(id,
+                getLoginUserId(), UserTypeEnum.ADMIN.getValue());
+        return success(BeanUtils.toBean(message, NotifyMessageRespVO.class));
+    }
+
     @GetMapping("/my-page")
     @Operation(summary = "获得我的站内信分页")
     public CommonResult<PageResult<NotifyMessageRespVO>> getMyMyNotifyMessagePage(@Valid NotifyMessageMyPageReqVO pageVO) {
@@ -67,6 +76,13 @@ public class NotifyMessageController {
     @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
     public CommonResult<Boolean> updateNotifyMessageRead(@RequestParam("ids") List<Long> ids) {
         notifyMessageService.updateNotifyMessageRead(ids, getLoginUserId(), UserTypeEnum.ADMIN.getValue());
+        return success(Boolean.TRUE);
+    }
+
+    @PutMapping("/update-unread")
+    @Operation(summary = "将我的站内信标为未读")
+    public CommonResult<Boolean> updateNotifyMessageUnread(@RequestParam("id") @Positive Long id) {
+        notifyMessageService.updateNotifyMessageUnread(id, getLoginUserId(), UserTypeEnum.ADMIN.getValue());
         return success(Boolean.TRUE);
     }
 

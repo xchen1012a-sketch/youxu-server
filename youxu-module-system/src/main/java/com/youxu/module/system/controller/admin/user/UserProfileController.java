@@ -16,6 +16,8 @@ import com.youxu.module.system.service.dept.PostService;
 import com.youxu.module.system.service.permission.PermissionService;
 import com.youxu.module.system.service.permission.RoleService;
 import com.youxu.module.system.service.user.AdminUserService;
+import com.youxu.module.system.controller.admin.user.vo.profile.WorkspacePreferenceVO;
+import com.youxu.module.system.service.user.WorkspacePreferenceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -46,6 +48,22 @@ public class UserProfileController {
     private PermissionService permissionService;
     @Resource
     private RoleService roleService;
+
+    @Resource
+    private WorkspacePreferenceService preferences;
+
+    @GetMapping("/workspace")
+    @Operation(summary = "获得当前用户工作台偏好")
+    public CommonResult<WorkspacePreferenceVO> getWorkspace() {
+        return success(preferences.get(getLoginUserId()));
+    }
+
+    @PutMapping("/workspace")
+    @Operation(summary = "按字段保存当前用户工作台偏好")
+    public CommonResult<Boolean> saveWorkspace(@Valid @RequestBody WorkspacePreferenceVO input) {
+        preferences.save(getLoginUserId(), input);
+        return success(true);
+    }
 
     @GetMapping("/get")
     @Operation(summary = "获得登录用户信息")

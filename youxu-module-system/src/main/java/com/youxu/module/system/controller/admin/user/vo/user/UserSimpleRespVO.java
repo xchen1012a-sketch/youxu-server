@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Schema(description = "管理后台 - 用户精简信息 Response VO")
 @Data
 @NoArgsConstructor
@@ -26,5 +28,8 @@ public class UserSimpleRespVO {
     private Long deptId;
     @Schema(description = "部门名称", example = "IT 部")
     private String deptName;
+
+    @Schema(description = "通讯录岗位名称")
+    private List<String> postNames;
 
 }

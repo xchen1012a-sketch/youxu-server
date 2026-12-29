@@ -12,6 +12,9 @@ import java.util.List;
  */
 public interface NoticeService {
 
+    /** 幂等补发给当前租户的启用用户。 */
+    NoticeDO publish(Long id);
+
     /**
      * 创建通知公告
      *

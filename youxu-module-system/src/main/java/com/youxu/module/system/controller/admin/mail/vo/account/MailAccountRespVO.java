@@ -12,7 +12,7 @@ public class MailAccountRespVO {
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "邮箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "youxuyuanma@123.com")
+    @Schema(description = "邮箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "youxu@example.org")
     private String mail;
 
     @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "youxu")

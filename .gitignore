@@ -60,3 +60,4 @@ application-my.yaml
 /output
 /.playwright-cli
 /.playwright-mcp
+.youxu/

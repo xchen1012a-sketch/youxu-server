@@ -11,6 +11,13 @@
 
     <name>${project.artifactId}</name>
     <description>基础 bom 文件，管理整个项目的依赖版本</description>
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/license/mit/</url>
+            <comments>Copyright (c) 2026 Youxu（有序）</comments>
+        </license>
+    </licenses>
 
 
     <properties>
@@ -737,8 +744,7 @@
                 </exclusions>
             </dependency>
 
-            <!-- 对齐 Tika 与 WxJava 的 BouncyCastle 依赖，避免 bcprov 与 bcpkix/bcutil 版本不一致。
-                 反馈：https://t.zsxq.com/pCVBo -->
+            <!-- 对齐 Tika 与 WxJava 的 BouncyCastle 依赖，避免 bcprov 与 bcpkix/bcutil 版本不一致。 -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>

@@ -1,6 +1,5 @@
 package com.youxu.module.system.controller.admin.notice;
 
-import cn.hutool.core.lang.Assert;
 import com.youxu.framework.common.enums.UserTypeEnum;
 import com.youxu.framework.common.pojo.CommonResult;
 import com.youxu.framework.common.pojo.PageResult;
@@ -17,6 +16,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -29,6 +29,7 @@ import static com.youxu.framework.common.exception.util.ServiceExceptionUtil.exc
 import static com.youxu.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 通知公告")
+@Slf4j
 @RestController
 @RequestMapping("/system/notice")
 @Validated
@@ -45,11 +46,21 @@ public class NoticeController {
     @Resource
     private SseSenderApi sseSenderApi;
 
+    // 事务已提交；信号不携带正文，移动端重新查询自己的收件箱。断线时由轮询补偿。
+    private void inboxChanged() {
+        try {
+            webSocketSenderApi.send(UserTypeEnum.ADMIN.getValue(), "inbox-changed", "{}");
+        } catch (RuntimeException ex) {
+            log.warn("公告已保存，实时通知暂不可用", ex);
+        }
+    }
+
     @PostMapping("/create")
     @Operation(summary = "创建通知公告")
     @PreAuthorize("@ss.hasPermission('system:notice:create')")
     public CommonResult<Long> createNotice(@Valid @RequestBody NoticeSaveReqVO createReqVO) {
         Long noticeId = noticeService.createNotice(createReqVO);
+        inboxChanged();
         return success(noticeId);
     }
 
@@ -58,6 +69,7 @@ public class NoticeController {
     @PreAuthorize("@ss.hasPermission('system:notice:update')")
     public CommonResult<Boolean> updateNotice(@Valid @RequestBody NoticeSaveReqVO updateReqVO) {
         noticeService.updateNotice(updateReqVO);
+        inboxChanged();
         return success(true);
     }
 
@@ -67,6 +79,7 @@ public class NoticeController {
     @PreAuthorize("@ss.hasPermission('system:notice:delete')")
     public CommonResult<Boolean> deleteNotice(@RequestParam("id") Long id) {
         noticeService.deleteNotice(id);
+        inboxChanged();
         return success(true);
     }
 
@@ -76,6 +89,7 @@ public class NoticeController {
     @PreAuthorize("@ss.hasPermission('system:notice:delete')")
     public CommonResult<Boolean> deleteNoticeList(@RequestParam("ids") List<Long> ids) {
         noticeService.deleteNoticeList(ids);
+        inboxChanged();
         return success(true);
     }
 
@@ -105,15 +119,20 @@ public class NoticeController {
     @PreAuthorize("@ss.hasPermission('system:notice:update')")
     public CommonResult<Boolean> push(@RequestParam("id") Long id,
                                       @RequestParam(value = "transport", defaultValue = TRANSPORT_WEBSOCKET) String transport) {
-        NoticeDO notice = noticeService.getNotice(id);
-        Assert.notNull(notice, "公告不能为空");
-        // 通过 SSE 或 WebSocket 推送给在线的用户
-        if (TRANSPORT_SSE.equals(transport)) {
-            sseSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "notice-push", notice);
-        } else if (TRANSPORT_WEBSOCKET.equals(transport)) {
-            webSocketSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "notice-push", notice);
-        } else {
+        if (!TRANSPORT_SSE.equals(transport) && !TRANSPORT_WEBSOCKET.equals(transport)) {
             throw exception0(BAD_REQUEST.getCode(), "推送方式必须是 WEBSOCKET 或 SSE");
+        }
+        boolean useSse = TRANSPORT_SSE.equals(transport);
+        if (!(useSse ? sseSenderApi.isAvailable() : webSocketSenderApi.isAvailable())) {
+            throw exception0(BAD_REQUEST.getCode(), "所选推送通道未启用，请重新选择");
+        }
+        NoticeDO notice = noticeService.publish(id);
+        // 通过 SSE 或 WebSocket 推送给在线的用户
+        if (useSse) {
+            sseSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "notice-push", notice);
+            inboxChanged();
+        } else {
+            webSocketSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "notice-push", notice);
         }
         return success(true);
     }

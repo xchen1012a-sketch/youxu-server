@@ -9,6 +9,9 @@ import com.youxu.framework.common.util.json.JsonUtils;
  */
 public interface SseSenderApi {
 
+    /** 当前节点是否已装配发送器，不代表接收端在线。 */
+    boolean isAvailable();
+
     /**
      * 发送消息给指定用户
      *

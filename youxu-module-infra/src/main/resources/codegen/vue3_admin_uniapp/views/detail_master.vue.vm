@@ -1,5 +1,5 @@
 <template>
-  <view class="yd-page-container">
+  <view class="yx-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
       title="${table.classComment}详情"
@@ -88,8 +88,8 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
+    <view class="yx-detail-footer">
+      <view class="yx-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['${permissionPrefix}:update'])"
           class="flex-1" type="warning" @click="handleEdit"

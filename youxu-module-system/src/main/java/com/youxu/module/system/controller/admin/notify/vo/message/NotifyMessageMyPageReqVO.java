@@ -20,6 +20,9 @@ public class NotifyMessageMyPageReqVO extends PageParam {
     @Schema(description = "是否已读", example = "true")
     private Boolean readStatus;
 
+    @Schema(description = "站内信模板类型，1 公告、2 系统；不传时查询全部", example = "1")
+    private Integer templateType;
+
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;

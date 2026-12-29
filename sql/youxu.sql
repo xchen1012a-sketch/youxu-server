@@ -1,6 +1,11 @@
--- 有序 Youxu | MySQL 8 | 在空数据库中执行
+-- 有序 Youxu | MySQL 8 | 全量初始化，首次部署仅执行本文件。
+-- 使用 mysql 批处理（遇错停止），不要加 --force。已有同名库时应停止，避免向旧库写入。
+-- 自定义库名：同步修改以下两处名称及服务端 DB_NAME。
 
 SET NAMES utf8mb4;
+
+CREATE DATABASE `youxu` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `youxu`;
 
 SET @old_fk = @@FOREIGN_KEY_CHECKS;
 
@@ -187,6 +192,23 @@ CREATE TABLE `infra_file_config` (
   `deleted` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否删除',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文件配置表';
+
+CREATE TABLE IF NOT EXISTS system_workspace_preference (
+  tenant_id bigint NOT NULL,
+  user_id bigint NOT NULL,
+  favorites json DEFAULT NULL,
+  recent json DEFAULT NULL,
+  stars json DEFAULT NULL,
+  update_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (tenant_id, user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='移动工作台偏好';
+
+-- 仅在没有有效主存储时补齐本机配置，部署前改为客户端可达的域名。
+INSERT INTO infra_file_config (name, storage, master, config)
+SELECT '本地文件', 10, 1, JSON_OBJECT(
+  '@class', 'com.youxu.module.infra.framework.file.core.client.local.LocalFileClientConfig',
+  'basePath', '.youxu/uploads', 'domain', 'http://localhost:48080')
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM infra_file_config WHERE master = 1 AND deleted = 0);
 
 CREATE TABLE `infra_file_content` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
@@ -571,7 +593,7 @@ CREATE TABLE `system_notify_message` (
   `template_id` bigint NOT NULL COMMENT '模版编号',
   `template_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模板编码',
   `template_nickname` varchar(63) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模版发送人名称',
-  `template_content` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模版内容',
+  `template_content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模版内容',
   `template_type` int NOT NULL COMMENT '模版类型',
   `template_params` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模版参数',
   `read_status` bit(1) NOT NULL COMMENT '是否已读',
@@ -1234,7 +1256,9 @@ INSERT INTO `system_dict_type` (`id`, `name`, `type`, `status`) VALUES
 (24, '站内信模版的类型', 'system_notify_template_type', 0),
 (25, '代码生成的前端类型', 'infra_codegen_front_type', 0),
 (26, '社交类型', 'system_social_type', 0),
-(27, '时间间隔', 'date_interval', 0);
+(27, '时间间隔', 'date_interval', 0),
+(28, '菜单类型', 'system_menu_type', 0),
+(29, '数据权限范围', 'system_data_scope', 0);
 
 INSERT INTO `system_dict_data` (`id`, `sort`, `label`, `value`, `dict_type`, `status`, `color_type`, `css_class`) VALUES
 (1, 1, '男', '1', 'system_user_sex', 0, 'primary', 'A'),
@@ -1346,7 +1370,15 @@ INSERT INTO `system_dict_data` (`id`, `sort`, `label`, `value`, `dict_type`, `st
 (107, 43, 'Vben5.0 Antdv Next 标准模版', '43', 'infra_codegen_front_type', 0, '', ''),
 (108, 105, '扫码登录', '105', 'system_login_type', 0, 'primary', ''),
 (109, 50, 'QQ', '50', 'system_social_type', 0, '', ''),
-(110, 60, '微博', '60', 'system_social_type', 0, '', '');
+(110, 60, '微博', '60', 'system_social_type', 0, '', ''),
+(111, 1, '目录', '1', 'system_menu_type', 0, '', ''),
+(112, 2, '菜单', '2', 'system_menu_type', 0, '', ''),
+(113, 3, '按钮', '3', 'system_menu_type', 0, '', ''),
+(114, 1, '全部数据权限', '1', 'system_data_scope', 0, '', ''),
+(115, 2, '指定部门数据权限', '2', 'system_data_scope', 0, '', ''),
+(116, 3, '本部门数据权限', '3', 'system_data_scope', 0, '', ''),
+(117, 4, '本部门及下级部门数据权限', '4', 'system_data_scope', 0, '', ''),
+(118, 5, '仅本人数据权限', '5', 'system_data_scope', 0, '', '');
 
 INSERT INTO `infra_config` (`id`, `category`, `type`, `name`, `config_key`, `value`, `visible`) VALUES
 (2, 'biz', 1, '用户管理-账号初始密码', 'system.user.init-password', TO_BASE64(RANDOM_BYTES(12)), 0),

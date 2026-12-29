@@ -46,7 +46,7 @@
 #end
 #end
 <template>
-  <view class="yd-page-container">
+  <view class="yx-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
@@ -57,7 +57,7 @@
 #if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
 #set ($javaType = $column.javaType.toLowerCase())
 #if (($column.htmlType == "select" || $column.htmlType == "radio") && $column.dictType && "" != $column.dictType)
-        <yd-form-picker
+        <yx-form-picker
           v-model="formData.${column.javaField}"
           label="${column.columnComment}"
           label-width="180rpx"
@@ -143,9 +143,9 @@
 #end
           />
 #elseif ($column.htmlType == "imageUpload")
-          <yd-upload-img v-model="formData.${column.javaField}" directory="${table.moduleName}/${table.businessName}" />
+          <yx-upload-img v-model="formData.${column.javaField}" directory="${table.moduleName}/${table.businessName}" />
 #elseif ($column.htmlType == "fileUpload")
-          <yd-upload-file v-model="formData.${column.javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
+          <yx-upload-file v-model="formData.${column.javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
 #else
           <wd-input v-model="formData.${column.javaField}" clearable placeholder="请输入${column.columnComment}" />
 #end
@@ -157,7 +157,7 @@
     </wd-form>
 
     <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
+    <view class="yx-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
       </wd-button>

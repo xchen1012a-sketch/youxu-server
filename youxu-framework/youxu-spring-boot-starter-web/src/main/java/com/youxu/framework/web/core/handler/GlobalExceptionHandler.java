@@ -156,7 +156,7 @@ public class GlobalExceptionHandler {
         String errorMessage = null;
         FieldError fieldError = ex.getBindingResult().getFieldError();
         if (fieldError == null) {
-            // 组合校验，参考自 https://t.zsxq.com/3HVTx
+            // 组合校验
             List<ObjectError> allErrors = ex.getBindingResult().getAllErrors();
             if (CollUtil.isNotEmpty(allErrors)) {
                 errorMessage = allErrors.get(0).getDefaultMessage();
@@ -304,7 +304,7 @@ public class GlobalExceptionHandler {
     /**
      * 处理 Guava UncheckedExecutionException
      *
-     * 例如说，缓存加载报错，可见 <a href="https://t.zsxq.com/UszdH">https://t.zsxq.com/UszdH</a>
+     * 例如说，缓存加载报错。
      */
     @ExceptionHandler(value = UncheckedExecutionException.class)
     public CommonResult<?> uncheckedExecutionExceptionHandler(HttpServletRequest req, UncheckedExecutionException ex) {

@@ -10,18 +10,25 @@
 #set ($rangePickerEnable = false)
 #set ($datePickerEnable = false)
 #set ($dictOptionsEnable = false)
+#set ($dictTagEnable = false)
+#set ($formatDateTimeEnable = false)
 #foreach ($column in $subColumns)
-  #if ($column.listOperation && ($column.htmlType == "select" || $column.htmlType == "radio" || $column.htmlType == "checkbox") && "" != $column.dictType)
-    #set ($dictOptionsEnable = true)
-  #end
   #if ($column.listOperation && $column.htmlType == "input")
     #set ($inputEnable = true)
   #elseif ($column.listOperation && ($column.htmlType == "select" || $column.htmlType == "radio" || $column.htmlType == "checkbox"))
     #set ($selectEnable = true)
+    #if ($column.dictType && "" != $column.dictType)
+      #set ($dictOptionsEnable = true)
+    #end
   #elseif ($column.listOperation && $column.htmlType == "datetime" && $column.listOperationCondition == "BETWEEN")
     #set ($rangePickerEnable = true)
   #elseif ($column.listOperation && $column.htmlType == "datetime")
     #set ($datePickerEnable = true)
+  #end
+  #if ($column.listOperationResult && $column.javaType == "LocalDateTime")
+    #set ($formatDateTimeEnable = true)
+  #elseif ($column.listOperationResult && $column.dictType && "" != $column.dictType)
+    #set ($dictTagEnable = true)
   #end
 #end
 <script lang="ts" setup>
@@ -38,12 +45,16 @@ import { DICT_TYPE } from '@youxu/constants';
 import { getDictOptions } from '@youxu/hooks';
 #end
 
+#if ($dictTagEnable)
 import { DictTag } from '#/components/dict-tag';
+#end
 #if ($table.templateType == 11 && $rangePickerEnable)
-import { getRangePickerDefaultProps } from '#/utils/rangePickerProps';
+import { getRangePickerDefaultProps } from '#/utils';
 #end
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
+#if ($formatDateTimeEnable)
 import { formatDateTime } from '@youxu/utils';
+#end
 
 #if ($table.templateType == 11) ## erp
 import { useVbenModal } from '@youxu/common-ui';
@@ -270,7 +281,7 @@ onMounted(() => {
                               allowClear
                               class="w-full"
                           >
-                              #if ("" != $dictType)## 设置了 dictType 数据字典的情况
+                              #if ($column.dictType && "" != $dictType)## 设置了 dictType 数据字典的情况
                                 <Select.Option
                                     v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                                     :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"

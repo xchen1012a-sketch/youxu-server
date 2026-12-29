@@ -22,6 +22,9 @@ public class UserPageReqVO extends PageParam {
     @Schema(description = "用户账号，模糊匹配", example = "youxu")
     private String username;
 
+    @Schema(description = "同时搜索用户昵称或账号，保留原账号筛选条件", example = "林")
+    private String keyword;
+
     @Schema(description = "手机号码，模糊匹配", example = "youxu")
     private String mobile;
 

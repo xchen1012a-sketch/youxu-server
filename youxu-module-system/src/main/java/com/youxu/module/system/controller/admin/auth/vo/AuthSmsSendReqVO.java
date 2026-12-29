@@ -19,7 +19,7 @@ import jakarta.validation.constraints.NotNull;
 @Builder
 public class AuthSmsSendReqVO extends CaptchaVerificationReqVO {
 
-    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "youxuyuanma")
+    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "13800000000")
     @NotEmpty(message = "手机号不能为空")
     @Mobile
     private String mobile;

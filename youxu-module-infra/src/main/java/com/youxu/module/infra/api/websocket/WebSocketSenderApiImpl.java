@@ -15,6 +15,11 @@ public class WebSocketSenderApiImpl implements WebSocketSenderApi {
     private WebSocketMessageSender webSocketMessageSender;
 
     @Override
+    public boolean isAvailable() {
+        return webSocketMessageSender != null;
+    }
+
+    @Override
     public void send(Integer userType, Long userId, String messageType, String messageContent) {
         if (webSocketMessageSender == null) {
             return;
